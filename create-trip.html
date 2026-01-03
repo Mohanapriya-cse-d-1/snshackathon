@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Trip - GlobeTrotter</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Add the same CSS styles from dashboard */
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --secondary: #f72585;
+            --accent: #4cc9f0;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --gray-light: #e2e8f0;
+            --success: #10b981;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.9)), 
+                        url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--dark);
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Background Elements */
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .bg-element {
+            position: absolute;
+            background: radial-gradient(circle, rgba(67, 97, 238, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+
+        .bg-element-1 {
+            width: 300px;
+            height: 300px;
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+            background: radial-gradient(circle, rgba(67, 97, 238, 0.15) 0%, transparent 70%);
+        }
+
+        .bg-element-2 {
+            width: 200px;
+            height: 200px;
+            bottom: 15%;
+            right: 10%;
+            animation-delay: 5s;
+            background: radial-gradient(circle, rgba(247, 37, 133, 0.15) 0%, transparent 70%);
+        }
+
+        .bg-element-3 {
+            width: 150px;
+            height: 150px;
+            top: 60%;
+            left: 80%;
+            animation-delay: 10s;
+            background: radial-gradient(circle, rgba(76, 201, 240, 0.15) 0%, transparent 70%);
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(30px, 30px) rotate(90deg);
+            }
+            50% {
+                transform: translate(0, 60px) rotate(180deg);
+            }
+            75% {
+                transform: translate(-30px, 30px) rotate(270deg);
+            }
+            100% {
+                transform: translate(0, 0) rotate(360deg);
+            }
+        }
+
+        /* Floating Travel Icons */
+        .floating-icons {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .floating-icon {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 1.5rem;
+            animation: floatIcon 25s infinite linear;
+        }
+
+        .floating-icon:nth-child(1) {
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-icon:nth-child(2) {
+            top: 35%;
+            right: 15%;
+            animation-delay: 5s;
+        }
+
+        .floating-icon:nth-child(3) {
+            bottom: 25%;
+            left: 25%;
+            animation-delay: 10s;
+        }
+
+        .floating-icon:nth-child(4) {
+            bottom: 40%;
+            right: 20%;
+            animation-delay: 15s;
+        }
+
+        @keyframes floatIcon {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.2;
+            }
+            50% {
+                transform: translateY(-30px) rotate(180deg);
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(0) rotate(360deg);
+                opacity: 0.2;
+            }
+        }
+
+        /* Background Slideshow */
+        .bg-slideshow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            opacity: 0.7;
+        }
+
+        .bg-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            animation: slideshow 30s infinite;
+        }
+
+        .bg-slide:nth-child(1) {
+            background-image: url('https://images.unsplash.com/photo-1516483638261-f4dbaf036963?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+            animation-delay: 0s;
+        }
+
+        .bg-slide:nth-child(2) {
+            background-image: url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+            animation-delay: 6s;
+        }
+
+        .bg-slide:nth-child(3) {
+            background-image: url('https://images.unsplash.com/photo-1506929562872-bb421503ef21?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+            animation-delay: 12s;
+        }
+
+        .bg-slide:nth-child(4) {
+            background-image: url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+            animation-delay: 18s;
+        }
+
+        .bg-slide:nth-child(5) {
+            background-image: url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+            animation-delay: 24s;
+        }
+
+        @keyframes slideshow {
+            0%, 20% {
+                opacity: 0;
+                transform: scale(1.1);
+            }
+            25%, 40% {
+                opacity: 0.7;
+                transform: scale(1);
+            }
+            45%, 100% {
+                opacity: 0;
+                transform: scale(1);
+            }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+            background-size: 300% 100%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        h1 {
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 2.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        h1 i {
+            font-size: 2.8rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1rem;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--dark);
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 5px 20px rgba(67, 97, 238, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 1.2rem;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 15px 35px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 25px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(67, 97, 238, 0.4);
+        }
+
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: btnShine 3s infinite;
+        }
+
+        @keyframes btnShine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        
+        .btn-secondary {
+            background: rgba(100, 116, 139, 0.1);
+            color: var(--dark);
+            border: 2px solid var(--gray-light);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(100, 116, 139, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 50px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 25px 20px;
+                margin: 20px auto;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Form Decorations */
+        .form-decoration {
+            position: absolute;
+            color: rgba(67, 97, 238, 0.1);
+            font-size: 6rem;
+            z-index: 0;
+        }
+
+        .form-decoration-1 {
+            top: 20px;
+            right: 20px;
+        }
+
+        .form-decoration-2 {
+            bottom: 20px;
+            left: 20px;
+            transform: rotate(180deg);
+        }
+
+        /* Travel Inspiration */
+        .travel-inspiration {
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.05), rgba(247, 37, 133, 0.05));
+            padding: 20px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .travel-inspiration h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .travel-inspiration p {
+            color: var(--gray);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+
+        .inspiration-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .tag {
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .tag:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Quick Tip */
+        .quick-tip {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .quick-tip p {
+            color: var(--success);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quick-tip i {
+            font-size: 1.2rem;
+        }
+
+        /* Success Animation */
+        .success-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .success-content {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            animation: popIn 0.5s ease-out;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .success-content i {
+            font-size: 4rem;
+            color: var(--success);
+            margin-bottom: 20px;
+            animation: successSpin 1s ease;
+        }
+
+        @keyframes successSpin {
+            0% { transform: rotate(0deg) scale(0); }
+            70% { transform: rotate(360deg) scale(1.2); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="background-overlay">
+        <div class="bg-element bg-element-1"></div>
+        <div class="bg-element bg-element-2"></div>
+        <div class="bg-element bg-element-3"></div>
+    </div>
+
+    <!-- Background Slideshow -->
+    <div class="bg-slideshow">
+        <div class="bg-slide"></div>
+        <div class="bg-slide"></div>
+        <div class="bg-slide"></div>
+        <div class="bg-slide"></div>
+        <div class="bg-slide"></div>
+    </div>
+
+    <!-- Floating Travel Icons -->
+    <div class="floating-icons">
+        <div class="floating-icon"><i class="fas fa-plane"></i></div>
+        <div class="floating-icon"><i class="fas fa-compass"></i></div>
+        <div class="floating-icon"><i class="fas fa-suitcase"></i></div>
+        <div class="floating-icon"><i class="fas fa-map"></i></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Form Decorations -->
+        <div class="form-decoration form-decoration-1">
+            <i class="fas fa-plane"></i>
+        </div>
+        <div class="form-decoration form-decoration-2">
+            <i class="fas fa-plane"></i>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-plus-circle"></i> Plan Your Next Adventure</h1>
+            <p class="subtitle">Fill in the details below to create your dream trip itinerary</p>
+        </div>
+
+        <!-- Travel Inspiration -->
+        <div class="travel-inspiration">
+            <h3><i class="fas fa-lightbulb"></i> Need Inspiration?</h3>
+            <p>Try these popular destinations or create your own unique adventure:</p>
+            <div class="inspiration-tags">
+                <span class="tag" onclick="fillSample('Paris', 'France', '7', '$2,500')">Paris Getaway</span>
+                <span class="tag" onclick="fillSample('Tokyo', 'Japan', '10', '$3,500')">Tokyo Adventure</span>
+                <span class="tag" onclick="fillSample('Bali', 'Indonesia', '14', '$2,000')">Bali Retreat</span>
+                <span class="tag" onclick="fillSample('New York', 'USA', '5', '$1,800')">NYC Weekend</span>
+                <span class="tag" onclick="fillSample('Rome', 'Italy', '8', '$2,800')">Roman Holiday</span>
+            </div>
+        </div>
+        
+        <form id="createTripForm">
+            <div class="form-group">
+                <label for="tripTitle">Trip Title *</label>
+                <input type="text" id="tripTitle" placeholder="e.g., Paris Romantic Getaway or Tokyo Food Tour" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="tripDate">Trip Dates *</label>
+                <div class="input-with-icon">
+                    <input type="text" id="tripDate" placeholder="e.g., May 15 - 22, 2024 or Next Month" required>
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tripCountry">Country *</label>
+                    <div class="input-with-icon">
+                        <input type="text" id="tripCountry" placeholder="e.g., France, Japan, Italy" required>
+                        <i class="fas fa-globe-americas"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tripDays">Number of Days *</label>
+                    <div class="input-with-icon">
+                        <input type="number" id="tripDays" min="1" placeholder="e.g., 5, 7, 10" required>
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tripBudget">Budget *</label>
+                    <div class="input-with-icon">
+                        <input type="text" id="tripBudget" placeholder="e.g., $2,500 or €2,000" required>
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tripActivities">Number of Activities</label>
+                    <div class="input-with-icon">
+                        <input type="number" id="tripActivities" min="0" placeholder="e.g., 12 (optional)">
+                        <i class="fas fa-hiking"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="tripImage">Cover Image URL (optional)</label>
+                <div class="input-with-icon">
+                    <input type="url" id="tripImage" placeholder="https://images.unsplash.com/photo-...">
+                    <i class="fas fa-image"></i>
+                </div>
+                <small style="color: var(--gray); margin-top: 5px; display: block;">
+                    Leave empty for a beautiful default destination image
+                </small>
+            </div>
+            
+            <div class="form-group">
+                <label for="tripDescription">Description *</label>
+                <textarea id="tripDescription" rows="4" placeholder="Describe your trip: What do you want to see? What experiences are you looking for? Any special requests?" required></textarea>
+            </div>
+
+            <!-- Quick Tip -->
+            <div class="quick-tip">
+                <p><i class="fas fa-info-circle"></i> Tip: Add detailed descriptions to help us suggest the best activities and accommodations!</p>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-plane-departure"></i> Create & Plan Trip
+                </button>
+                <a href="dashboard.html" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Success Animation -->
+    <div class="success-animation" id="successAnimation">
+        <div class="success-content">
+            <i class="fas fa-check-circle"></i>
+            <h2 style="color: var(--success); margin-bottom: 10px;">Trip Created Successfully!</h2>
+            <p style="color: var(--gray); margin-bottom: 20px;">Redirecting to your dashboard...</p>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                <i class="fas fa-spinner fa-spin"></i>
+                <span>Please wait</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Function to fill sample data
+        function fillSample(country, countryName, days, budget) {
+            document.getElementById('tripTitle').value = `${country} Dream Vacation`;
+            document.getElementById('tripDate').value = 'Next Month';
+            document.getElementById('tripCountry').value = countryName;
+            document.getElementById('tripDays').value = days;
+            document.getElementById('tripBudget').value = budget;
+            document.getElementById('tripActivities').value = '12';
+            document.getElementById('tripDescription').value = `Exploring the beautiful ${country}, visiting landmarks, trying local cuisine, and experiencing the unique culture. This will be an unforgettable adventure!`;
+            
+            // Show notification
+            showNotification(`Filled with ${country} trip details!`);
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.innerHTML = `
+                <div style="position: fixed; top: 20px; right: 20px; background: linear-gradient(45deg, var(--primary), var(--secondary)); 
+                            color: white; padding: 15px 25px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); 
+                            z-index: 1001; max-width: 300px; animation: slideIn 0.5s ease-out;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-check-circle" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <strong>Sample Added!</strong>
+                            <p style="margin: 5px 0 0; font-size: 0.9rem;">${message}</p>
+                        </div>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" 
+                            style="position: absolute; top: 5px; right: 5px; background: none; border: none; color: white; cursor: pointer;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Trip Manager class (same as in dashboard)
+        class TripManager {
+            constructor() {
+                this.tripsKey = 'globeTrotterTrips';
+                this.statsKey = 'globeTrotterStats';
+                this.initializeData();
+            }
+
+            initializeData() {
+                if (!localStorage.getItem(this.tripsKey)) {
+                    localStorage.setItem(this.tripsKey, JSON.stringify([]));
+                }
+                if (!localStorage.getItem(this.statsKey)) {
+                    const initialStats = {
+                        totalTrips: 0,
+                        countriesVisited: 0,
+                        tripDays: 0,
+                        totalBudget: 0
+                    };
+                    localStorage.setItem(this.statsKey, JSON.stringify(initialStats));
+                }
+            }
+
+            getTrips() {
+                return JSON.parse(localStorage.getItem(this.tripsKey)) || [];
+            }
+
+            getStats() {
+                return JSON.parse(localStorage.getItem(this.statsKey)) || {
+                    totalTrips: 0,
+                    countriesVisited: 0,
+                    tripDays: 0,
+                    totalBudget: 0
+                };
+            }
+
+            addTrip(tripData) {
+                const trips = this.getTrips();
+                const stats = this.getStats();
+                
+                // Add new trip
+                trips.push({
+                    id: Date.now(),
+                    ...tripData,
+                    createdAt: new Date().toISOString()
+                });
+                
+                // Update stats
+                stats.totalTrips = trips.length;
+                stats.tripDays += parseInt(tripData.days) || 0;
+                stats.totalBudget += parseFloat(tripData.budget.replace(/[^0-9.]/g, '')) || 0;
+                
+                // Count unique countries
+                const countries = [...new Set(trips.map(trip => trip.country))];
+                stats.countriesVisited = countries.length;
+                
+                // Save to localStorage
+                localStorage.setItem(this.tripsKey, JSON.stringify(trips));
+                localStorage.setItem(this.statsKey, JSON.stringify(stats));
+                
+                return true;
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('createTripForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const tripData = {
+                title: document.getElementById('tripTitle').value,
+                date: document.getElementById('tripDate').value,
+                country: document.getElementById('tripCountry').value,
+                days: document.getElementById('tripDays').value,
+                budget: document.getElementById('tripBudget').value,
+                activities: document.getElementById('tripActivities').value || '0',
+                description: document.getElementById('tripDescription').value,
+                image: document.getElementById('tripImage').value || null
+            };
+            
+            // Show loading state
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Trip...';
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                const tripManager = new TripManager();
+                const success = tripManager.addTrip(tripData);
+                
+                if (success) {
+                    // Show success animation
+                    document.getElementById('successAnimation').style.display = 'flex';
+                    
+                    // Redirect after delay
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 2000);
+                } else {
+                    alert('Error creating trip. Please try again.');
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            }, 1500);
+        });
+
+        // Check if user is logged in
+        if (!localStorage.getItem('isLoggedIn')) {
+            window.location.href = 'login.html';
+        }
+
+        // Add animation style for notification
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

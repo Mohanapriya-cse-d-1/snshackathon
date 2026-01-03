@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search - GlobeTrotter</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --secondary: #f72585;
+            --accent: #4cc9f0;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --gray-light: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100vh;
+            padding: 20px 0;
+        }
+
+        .logo {
+            padding: 0 20px 30px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            border-bottom: 1px solid var(--gray-light);
+            margin-bottom: 30px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            text-decoration: none;
+            color: var(--dark);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--light);
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--gray);
+        }
+
+        /* Search Container */
+        .search-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: 2px solid var(--gray-light);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* Results Section */
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .results-count {
+            color: var(--gray);
+        }
+
+        .sort-select {
+            padding: 8px 15px;
+            border: 2px solid var(--gray-light);
+            border-radius: 8px;
+            background: white;
+            min-width: 200px;
+        }
+
+        /* Places Grid */
+        .places-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+            min-height: 400px;
+        }
+
+        .place-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .place-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .place-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .place-content {
+            padding: 20px;
+        }
+
+        .place-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .place-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .place-flag {
+            font-size: 1.5rem;
+        }
+
+        .place-country {
+            color: var(--gray);
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .place-description {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            line-height: 1.5;
+            display: -webkit-box;
+            
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .place-stats {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 15px;
+            border-top: 1px solid var(--gray-light);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        /* Place Details Modal */
+        .place-details-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .place-details-modal.active {
+            display: block;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 1000px;
+            margin: 40px auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 30px;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .place-gallery {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+            height: 400px;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .side-images {
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .side-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .place-info-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .place-details h2 {
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .place-full-description {
+            color: var(--gray);
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+
+        .place-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .place-tag {
+            padding: 6px 15px;
+            background: var(--light);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .place-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-card-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 2px solid var(--gray-light);
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            font-weight: 500;
+        }
+
+        .page-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .page-btn:hover:not(.active) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .page-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 60px;
+        }
+
+        .loading-spinner.active {
+            display: block;
+        }
+
+        .spinner {
+            font-size: 2rem;
+            color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+        .no-results i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--gray-light);
+            color: var(--dark);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .save-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .save-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.1);
+        }
+
+        .save-btn.saved {
+            background: #10b981;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #10b981;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1001;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 0;
+                overflow: hidden;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .places-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .place-gallery {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .place-info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                margin: 20px auto;
+            }
+            
+            .results-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .sort-select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-globe-americas"></i>
+                GlobeTrotter
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="my-trips.html" class="nav-link">
+                        <i class="fas fa-suitcase"></i>
+                        My Trips
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="create-trip.html" class="nav-link">
+                        <i class="fas fa-plus-circle"></i>
+                        New Trip
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="itinerary-builder.html" class="nav-link">
+                        <i class="fas fa-route"></i>
+                        Itinerary Builder
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="budget.html" class="nav-link">
+                        <i class="fas fa-calculator"></i>
+                        Budget
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="calendar.html" class="nav-link">
+                        <i class="fas fa-calendar-alt"></i>
+                        Calendar
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="search.html" class="nav-link active">
+                        <i class="fas fa-search"></i>
+                        Search
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="profile.html" class="nav-link">
+                        <i class="fas fa-user"></i>
+                        Profile
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Toast Notification -->
+            <div class="toast" id="toast"></div>
+
+            <!-- Header -->
+            <div class="header">
+                <h1>Discover Amazing Places</h1>
+                <p>Search for destinations, landmarks, and attractions worldwide</p>
+            </div>
+
+            <!-- Search Container -->
+            <div class="search-container">
+                <!-- Search Box -->
+                <div class="search-box">
+                    <input type="text" class="search-input" id="searchInput" 
+                           placeholder="Search for places (e.g., Paris, Eiffel Tower, Tokyo Sky Tree)...">
+                    <i class="fas fa-search search-icon" onclick="performSearch()"></i>
+                </div>
+
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="performSearch()">
+                        <i class="fas fa-search"></i>
+                        Search Places
+                    </button>
+                    <button class="btn btn-outline" onclick="clearSearch()">
+                        <i class="fas fa-times"></i>
+                        Clear Search
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-spinner" id="loadingSpinner">
+                <i class="fas fa-spinner spinner"></i>
+                <p>Searching for places...</p>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section">
+                <div class="results-header">
+                    <h2 id="resultsTitle">Search Results</h2>
+                    <div class="results-count" id="resultsCount">
+                        0 results found
+                    </div>
+                    <select class="sort-select" id="sortSelect" onchange="sortResults()">
+                        <option value="relevance">Sort by Relevance</option>
+                        <option value="rating">Highest Rating</option>
+                        <option value="name">Name A-Z</option>
+                        <option value="country">Country</option>
+                    </select>
+                </div>
+
+                <!-- Places Grid -->
+                <div class="places-grid" id="placesGrid">
+                    <!-- Places will be loaded here -->
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination">
+                    <!-- Pagination will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Place Details Modal -->
+            <div class="place-details-modal" id="placeDetailsModal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 id="modalTitle">Place Details</h2>
+                        <button class="modal-close" onclick="closePlaceModal()">&times;</button>
+                    </div>
+                    <div class="modal-body" id="modalBody">
+                        <!-- Place details will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Search Manager Class
+        class SearchManager {
+            constructor() {
+                this.currentPage = 1;
+                this.itemsPerPage = 8;
+                this.totalPages = 0;
+                this.currentResults = [];
+                this.savedPlacesKey = 'savedPlaces';
+                this.searchHistoryKey = 'searchHistory';
+                this.initializeData();
+            }
+
+            initializeData() {
+                if (!localStorage.getItem(this.savedPlacesKey)) {
+                    localStorage.setItem(this.savedPlacesKey, JSON.stringify([]));
+                }
+                if (!localStorage.getItem(this.searchHistoryKey)) {
+                    localStorage.setItem(this.searchHistoryKey, JSON.stringify([]));
+                }
+            }
+
+            getSamplePlaces() {
+                return [
+                    // Page 1 - Major Cities
+                    {
+                        id: 'paris_france',
+                        name: 'Paris',
+                        country: 'France',
+                        type: 'city',
+                        images: [
+                            'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=800&h=600&fit=crop'
+                        ],
+                        description: 'The City of Love and Lights, famous for its art, fashion, gastronomy, and culture.',
+                        fullDescription: 'Paris, France\'s capital, is a major European city and a global center for art, fashion, gastronomy and culture. Its 19th-century cityscape is crisscrossed by wide boulevards and the River Seine. Beyond such landmarks as the Eiffel Tower and the 12th-century, Gothic Notre-Dame cathedral, the city is known for its cafe culture and designer boutiques along the Rue du Faubourg Saint-Honoré.',
+                        rating: 4.9,
+                        costLevel: 3,
+                        bestTime: 'April to June, September to October',
+                        language: 'French',
+                        currency: 'Euro (€)',
+                        timezone: 'CET (UTC+1)',
+                        population: '2.1 million',
+                        area: '105.4 km²',
+                        tags: ['romantic', 'cultural', 'historic', 'food', 'art', 'architecture'],
+                        coordinates: { lat: 48.8566, lng: 2.3522 }
+                    },
+                    {
+                        id: 'tokyo_japan',
+                        name: 'Tokyo',
+                        country: 'Japan',
+                        type: 'city',
+                        images: [
+                            'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?w=800&h=600&fit=crop'
+                        ],
+                        description: 'Vibrant metropolis blending ultramodern and traditional elements.',
+                        fullDescription: 'Tokyo, Japan\'s bustling capital, mixes the ultramodern and the traditional, from neon-lit skyscrapers to historic temples. The opulent Meiji Shinto Shrine is known for its towering gate and surrounding woods. The Imperial Palace sits amid large public gardens. The city\'s many museums offer exhibits ranging from classical art to a reconstructed kabuki theater.',
+                        rating: 4.8,
+                        costLevel: 3,
+                        bestTime: 'March to May, September to November',
+                        language: 'Japanese',
+                        currency: 'Yen (¥)',
+                        timezone: 'JST (UTC+9)',
+                        population: '13.9 million',
+                        area: '2,194 km²',
+                        tags: ['modern', 'traditional', 'tech', 'food', 'shopping', 'anime'],
+                        coordinates: { lat: 35.6762, lng: 139.6503 }
+                    },
+                    {
+                        id: 'rome_italy',
+                        name: 'Rome',
+                        country: 'Italy',
+                        type: 'city',
+                        images: [
+                            'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1588614959060-4d144f28b207?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1555992828-4b4b71b55c88?w=800&h=600&fit=crop'
+                        ],
+                        description: 'The Eternal City with nearly 3,000 years of globally influential art and architecture.',
+                        fullDescription: 'Rome is the capital city of Italy. It is also the capital of the Lazio region, the centre of the Metropolitan City of Rome, and a special comune named Comune di Roma Capitale. Rome is located in the central-western portion of the Italian Peninsula, within Lazio, along the shores of the Tiber.',
+                        rating: 4.8,
+                        costLevel: 2,
+                        bestTime: 'April to June, September to October',
+                        language: 'Italian',
+                        currency: 'Euro (€)',
+                        timezone: 'CET (UTC+1)',
+                        population: '2.8 million',
+                        area: '1,285 km²',
+                        tags: ['historic', 'art', 'architecture', 'food', 'religious', 'ancient'],
+                        coordinates: { lat: 41.9028, lng: 12.4964 }
+                    },
+                    {
+                        id: 'new_york_usa',
+                        name: 'New York City',
+                        country: 'United States',
+                        type: 'city',
+                        images: [
+                            'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1500916434205-0c77489c6cf7?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=800&h=600&fit=crop'
+                        ],
+                        description: 'The city that never sleeps, global hub for business and entertainment.',
+                        fullDescription: 'New York City comprises 5 boroughs sitting where the Hudson River meets the Atlantic Ocean. At its core is Manhattan, a densely populated borough that\'s among the world\'s major commercial, financial and cultural centers. Its iconic sites include skyscrapers such as the Empire State Building and sprawling Central Park.',
+                        rating: 4.7,
+                        costLevel: 3,
+                        bestTime: 'April to June, September to November',
+                        language: 'English',
+                        currency: 'US Dollar ($)',
+                        timezone: 'EST (UTC-5)',
+                        population: '8.4 million',
+                        area: '783.8 km²',
+                        tags: ['business', 'entertainment', 'shopping', 'arts', 'diverse'],
+                        coordinates: { lat: 40.7128, lng: -74.0060 }
+                    },
+
+                    // Page 2 - Landmarks
+                    {
+                        id: 'eiffel_tower',
+                        name: 'Eiffel Tower',
+                        country: 'France',
+                        type: 'landmark',
+                        images: [
+                            'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1516724562728-afc824a36e84?w=800&h=600&fit=crop'
+                        ],
+                        description: 'Iconic iron lattice tower located on the Champ de Mars in Paris.',
+                        fullDescription: 'The Eiffel Tower is a wrought-iron lattice tower on the Champ de Mars in Paris, France. It is named after the engineer Gustave Eiffel, whose company designed and built the tower. Constructed from 1887 to 1889 as the entrance to the 1889 World\'s Fair, it was initially criticized by some of France\'s leading artists and intellectuals for its design, but it has become a global cultural icon of France and one of the most recognizable structures in the world.',
+                        rating: 4.8,
+                        costLevel: 2,
+                        bestTime: 'Morning or Evening',
+                        height: '330 meters',
+                        visitors: '7 million/year',
+                        built: '1887-1889',
+                        architect: 'Gustave Eiffel',
+                        tags: ['iconic', 'historic', 'architecture', 'viewpoint', 'engineering'],
+                        coordinates: { lat: 48.8584, lng: 2.2945 }
+                    },
+                    {
+                        id: 'colosseum_italy',
+                        name: 'Colosseum',
+                        country: 'Italy',
+                        type: 'landmark',
+                        images: [
+                            'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1588614959060-4d144f28b207?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1555992828-4b4b71b55c88?w=800&h=600&fit=crop'
+                        ],
+                        description: 'Ancient amphitheater in Rome, symbol of Imperial Rome.',
+                        fullDescription: 'The Colosseum is an oval amphitheatre in the centre of the city of Rome, Italy, just east of the Roman Forum. It is the largest ancient amphitheatre ever built, and is still the largest standing amphitheatre in the world today, despite its age. Construction began under the emperor Vespasian in 72 and was completed in 80 AD under his successor and heir, Titus.',
+                        rating: 4.8,
+                        costLevel: 2,
+                        bestTime: 'Early morning',
+                        capacity: '50,000-80,000',
+                        built: '72-80 AD',
+                        area: '2 ha',
+                        tags: ['ancient', 'historic', 'architecture', 'roman', 'gladiator'],
+                        coordinates: { lat: 41.8902, lng: 12.4922 }
+                    },
+                    {
+                        id: 'great_wall_china',
+                        name: 'Great Wall of China',
+                        country: 'China',
+                        type: 'landmark',
+                        images: [
+                            'https://images.unsplash.com/photo-1512529904539-2034f9e1c8b9?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1483721310020-03333e577cce?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=800&h=600&fit=crop'
+                        ],
+                        description: 'Series of fortifications made of stone, brick, tamped earth, wood, and other materials.',
+                        fullDescription: 'The Great Wall of China is a series of fortifications that were built across the historical northern borders of ancient Chinese states and Imperial China as protection against various nomadic groups from the Eurasian Steppe. Several walls were built from as early as the 7th century BC, with selective stretches later joined by Qin Shi Huang, the first emperor of China.',
+                        rating: 4.9,
+                        costLevel: 2,
+                        bestTime: 'Spring and Autumn',
+                        length: '21,196 km',
+                        built: '7th century BC',
+                        unesco: 'World Heritage Site',
+                        tags: ['historic', 'architecture', 'defensive', 'ancient', 'wonder'],
+                        coordinates: { lat: 40.4319, lng: 116.5704 }
+                    },
+                    {
+                        id: 'taj_mahal_india',
+                        name: 'Taj Mahal',
+                        country: 'India',
+                        type: 'landmark',
+                        images: [
+                            'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1548013146-72479768bada?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1524307875964-4c93f6f6e4e9?w=800&h=600&fit=crop'
+                        ],
+                        description: 'Ivory-white marble mausoleum on the right bank of the Yamuna river.',
+                        fullDescription: 'The Taj Mahal is an ivory-white marble mausoleum on the right bank of the river Yamuna in the Indian city of Agra. It was commissioned in 1632 by the Mughal emperor Shah Jahan to house the tomb of his favourite wife, Mumtaz Mahal; it also houses the tomb of Shah Jahan himself.',
+                        rating: 4.9,
+                        costLevel: 1,
+                        bestTime: 'October to March',
+                        built: '1632-1653',
+                        architect: 'Ustad Ahmad Lahori',
+                        style: 'Mughal architecture',
+                        tags: ['romantic', 'architecture', 'historic', 'marble', 'wonder'],
+                        coordinates: { lat: 27.1751, lng: 78.0421 }
+                    },
+
+                    // Page 3 - Natural Wonders
+                    {
+                        id: 'grand_canyon_usa',
+                        name: 'Grand Canyon',
+                        country: 'United States',
+                        type: 'natural',
+                        images: [
+                            'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1509316971310-9a8c8b3c3c3c?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1509316971310-9a8c8b3c3c3c?w=800&h=600&fit=crop'
+                        ],
+                        description: 'Steep-sided canyon carved by the Colorado River in Arizona.',
+                        fullDescription: 'The Grand Canyon is a steep-sided canyon carved by the Colorado River in Arizona, United States. The Grand Canyon is 277 miles long, up to 18 miles wide and attains a depth of over a mile. The canyon and adjacent rim are contained within Grand Canyon National Park, the Kaibab National Forest, Grand Canyon–Parashant National Monument, the Hualapai Indian Reservation, the Havasupai Indian Reservation and the Navajo Nation.',
+                        rating: 4.9,
+                        costLevel: 1,
+                        bestTime: 'March to May, September to November',
+                        length: '446 km',
+                        width: '29 km',
+                        depth: '1.857 km',
+                        age: '5-6 million years',
+                        tags: ['natural', 'canyon', 'hiking', 'photography', 'adventure'],
+                        coordinates: { lat: 36.1069, lng: -112.1129 }
+                    },
+                    {
+                        id: 'northern_lights',
+                        name: 'Northern Lights',
+                        country: 'Various',
+                        type: 'natural',
+                        images: [
+                            'https://images.unsplash.com/photo-1579033462043-0f11a7862f7d?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1502134249126-9f3755a50d78?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1518834103328-0d0b7d4d5c5c?w=800&h=600&fit=crop'
+                        ],
+                        description: 'Natural light display in Earth\'s sky, predominantly seen in high-latitude regions.',
+                        fullDescription: 'The northern lights, or aurora borealis, are a natural light display in the Earth\'s sky, predominantly seen in high-latitude regions around the Arctic and Antarctic. The phenomenon is caused by the collision of solar wind and magnetospheric charged particles with the high altitude atmosphere.',
+                        rating: 4.9,
+                        costLevel: 2,
+                        bestTime: 'September to March',
+                        bestPlaces: 'Norway, Iceland, Finland, Canada',
+                        scientificName: 'Aurora Borealis',
+                        colors: 'Green, Pink, Purple, Blue',
+                        tags: ['natural', 'lights', 'arctic', 'photography', 'magical'],
+                        coordinates: { lat: 69.6824, lng: 18.9745 }
+                    },
+                    {
+                        id: 'great_barrier_reef',
+                        name: 'Great Barrier Reef',
+                        country: 'Australia',
+                        type: 'natural',
+                        images: [
+                            'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&h=600&fit=crop'
+                        ],
+                        description: 'World\'s largest coral reef system composed of over 2,900 individual reefs.',
+                        fullDescription: 'The Great Barrier Reef is the world\'s largest coral reef system composed of over 2,900 individual reefs and 900 islands stretching for over 2,300 kilometres over an area of approximately 344,400 square kilometres. The reef is located in the Coral Sea, off the coast of Queensland, Australia.',
+                        rating: 4.8,
+                        costLevel: 3,
+                        bestTime: 'June to October',
+                        length: '2,300 km',
+                        area: '344,400 km²',
+                        species: '1,500+',
+                        unesco: 'World Heritage Site',
+                        tags: ['natural', 'coral', 'diving', 'marine', 'biodiversity'],
+                        coordinates: { lat: -18.2871, lng: 147.6992 }
+                    },
+                    {
+                        id: 'mount_fuji_japan',
+                        name: 'Mount Fuji',
+                        country: 'Japan',
+                        type: 'natural',
+                        images: [
+                            'https://images.unsplash.com/photo-1528164344705-47542687000d?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1528164344705-47542687000d?w=800&h=600&fit=crop',
+                            'https://images.unsplash.com/photo-1528164344705-47542687000d?w=800&h=600&fit=crop'
+                        ],
+                        description: 'Active volcano and the highest mountain in Japan.',
+                        fullDescription: 'Mount Fuji, located on the island of Honshū, is the highest mountain in Japan, standing 3,776.24 m. It is the second-highest volcano located on an island in Asia, and seventh-highest peak of an island on Earth. Mount Fuji is an active stratovolcano that last erupted from 1707 to 1708.',
+                        rating: 4.8,
+                        costLevel: 2,
+                        bestTime: 'July to September',
+                        height: '3,776.24 m',
+                        lastEruption: '1707-1708',
+                        climbingSeason: 'July to September',
+                        unesco: 'World Heritage Site',
+                        tags: ['mountain', 'volcano', 'hiking', 'iconic', 'sacred'],
+                        coordinates: { lat: 35.3606, lng: 138.7274 }
+                    }
+                ];
+            }
+
+            async searchPlaces(query) {
+                if (!query.trim()) {
+                    this.showEmptyState();
+                    return [];
+                }
+
+                // Show loading
+                this.showLoading(true);
+
+                // Add to search history
+                this.addToHistory(query);
+
+                try {
+                    // Simulate API delay
+                    await new Promise(resolve => setTimeout(resolve, 800));
+
+                    const allPlaces = this.getSamplePlaces();
+                    const searchTerm = query.toLowerCase();
+
+                    // Filter based on search term
+                    const results = allPlaces.filter(place => {
+                        return (
+                            place.name.toLowerCase().includes(searchTerm) ||
+                            place.country.toLowerCase().includes(searchTerm) ||
+                            place.description.toLowerCase().includes(searchTerm) ||
+                            place.tags.some(tag => tag.toLowerCase().includes(searchTerm)) ||
+                            (place.fullDescription && place.fullDescription.toLowerCase().includes(searchTerm))
+                        );
+                    });
+
+                    this.currentResults = results;
+                    this.totalPages = Math.ceil(results.length / this.itemsPerPage);
+                    this.currentPage = 1;
+
+                    return results;
+                } catch (error) {
+                    console.error('Search error:', error);
+                    return [];
+                } finally {
+                    this.showLoading(false);
+                }
+            }
+
+            getPaginatedResults() {
+                const start = (this.currentPage - 1) * this.itemsPerPage;
+                const end = start + this.itemsPerPage;
+                return this.currentResults.slice(start, end);
+            }
+
+            displayResults(results) {
+                const grid = document.getElementById('placesGrid');
+                const resultsCount = document.getElementById('resultsCount');
+                const pagination = document.getElementById('pagination');
+
+                if (results.length === 0) {
+                    grid.innerHTML = `
+                        <div class="no-results" style="grid-column: 1/-1;">
+                            <i class="fas fa-search-location"></i>
+                            <h3>No Places Found</h3>
+                            <p>Try a different search term or check your spelling</p>
+                            <button class="btn btn-outline" style="margin-top: 15px;" onclick="clearSearch()">
+                                <i class="fas fa-times"></i>
+                                Clear Search
+                            </button>
+                        </div>
+                    `;
+                    resultsCount.textContent = '0 results found';
+                    pagination.innerHTML = '';
+                    return;
+                }
+
+                resultsCount.textContent = `${this.currentResults.length} result${this.currentResults.length !== 1 ? 's' : ''} found`;
+
+                const paginatedResults = this.getPaginatedResults();
+                let html = '';
+
+                paginatedResults.forEach(place => {
+                    const isSaved = this.isPlaceSaved(place.id);
+                    
+                    html += `
+                        <div class="place-card" onclick="searchManager.viewPlaceDetails('${place.id}')">
+                            <img src="${place.images[0]}" alt="${place.name}" class="place-image">
+                            <div class="place-content">
+                                <div class="place-header">
+                                    <div>
+                                        <div class="place-name">${place.name}</div>
+                                        <div class="place-country">${place.country}</div>
+                                    </div>
+                                    <div class="place-flag">${this.getFlagEmoji(place.country)}</div>
+                                </div>
+                                <p class="place-description">${place.description}</p>
+                                <div class="place-stats">
+                                    <div class="stat">
+                                        <div class="stat-value">${place.rating}/5</div>
+                                        <div class="stat-label">Rating</div>
+                                    </div>
+                                    <div class="stat">
+                                        <div class="stat-value">${'$'.repeat(place.costLevel)}</div>
+                                        <div class="stat-label">Cost Level</div>
+                                    </div>
+                                    <div class="stat">
+                                        <div class="stat-value">${place.type.charAt(0).toUpperCase() + place.type.slice(1)}</div>
+                                        <div class="stat-label">Type</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                grid.innerHTML = html;
+                this.displayPagination();
+            }
+
+            displayPagination() {
+                const pagination = document.getElementById('pagination');
+                
+                if (this.totalPages <= 1) {
+                    pagination.innerHTML = '';
+                    return;
+                }
+
+                let html = '';
+
+                // Previous button
+                html += `
+                    <button class="page-btn ${this.currentPage === 1 ? 'disabled' : ''}" 
+                            onclick="searchManager.goToPage(${this.currentPage - 1})" 
+                            ${this.currentPage === 1 ? 'disabled' : ''}>
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                `;
+
+                // Page numbers
+                for (let i = 1; i <= Math.min(5, this.totalPages); i++) {
+                    html += `
+                        <button class="page-btn ${this.currentPage === i ? 'active' : ''}" 
+                                onclick="searchManager.goToPage(${i})">
+                            ${i}
+                        </button>
+                    `;
+                }
+
+                // Next button
+                html += `
+                    <button class="page-btn ${this.currentPage === this.totalPages ? 'disabled' : ''}" 
+                            onclick="searchManager.goToPage(${this.currentPage + 1})" 
+                            ${this.currentPage === this.totalPages ? 'disabled' : ''}>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                `;
+
+                // Page info
+                html += `
+                    <div style="color: var(--gray); font-size: 0.9rem;">
+                        Page ${this.currentPage} of ${this.totalPages}
+                    </div>
+                `;
+
+                pagination.innerHTML = html;
+            }
+
+            goToPage(page) {
+                if (page < 1 || page > this.totalPages) return;
+                
+                this.currentPage = page;
+                this.displayResults(this.currentResults);
+                
+                // Scroll to top of results
+                document.querySelector('.results-section').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                });
+            }
+
+            viewPlaceDetails(placeId) {
+                const place = this.getSamplePlaces().find(p => p.id === placeId);
+                if (!place) return;
+
+                const isSaved = this.isPlaceSaved(placeId);
+                
+                let detailsHtml = `
+                    <button class="save-btn ${isSaved ? 'saved' : ''}" 
+                            onclick="searchManager.toggleSavePlace('${placeId}')">
+                        <i class="fas fa-${isSaved ? 'bookmark' : 'bookmark'}"></i>
+                    </button>
+                    
+                    <div class="place-gallery">
+                        <img src="${place.images[0]}" alt="${place.name}" class="main-image">
+                        <div class="side-images">
+                            <img src="${place.images[1]}" alt="${place.name}" class="side-image">
+                            <img src="${place.images[2]}" alt="${place.name}" class="side-image">
+                        </div>
+                    </div>
+                    
+                    <div class="place-info-grid">
+                        <div class="place-details">
+                            <h2>${place.name}, ${place.country}</h2>
+                            <p class="place-full-description">${place.fullDescription}</p>
+                            
+                            <div class="place-tags">
+                                ${place.tags.map(tag => `<span class="place-tag">${tag}</span>`).join('')}
+                            </div>
+                            
+                            <div class="place-stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-card-value">${place.rating}/5</div>
+                                    <div class="stat-card-label">Rating</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-card-value">${'$'.repeat(place.costLevel)}</div>
+                                    <div class="stat-card-label">Cost Level</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-card-value">${place.type.charAt(0).toUpperCase() + place.type.slice(1)}</div>
+                                    <div class="stat-card-label">Type</div>
+                                </div>
+                                ${place.bestTime ? `
+                                    <div class="stat-card">
+                                        <div class="stat-card-value">${place.bestTime}</div>
+                                        <div class="stat-card-label">Best Time</div>
+                                    </div>
+                                ` : ''}
+                                ${place.height ? `
+                                    <div class="stat-card">
+                                        <div class="stat-card-value">${place.height}</div>
+                                        <div class="stat-card-label">Height</div>
+                                    </div>
+                                ` : ''}
+                                ${place.population ? `
+                                    <div class="stat-card">
+                                        <div class="stat-card-value">${place.population}</div>
+                                        <div class="stat-card-label">Population</div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                        
+                        <div style="background: var(--light); padding: 25px; border-radius: 10px;">
+                            <h3 style="margin-bottom: 20px;">Quick Info</h3>
+                            <div style="display: flex; flex-direction: column; gap: 15px;">
+                                ${place.language ? `
+                                    <div>
+                                        <div style="font-weight: 600; margin-bottom: 5px;">Language</div>
+                                        <div style="color: var(--gray);">${place.language}</div>
+                                    </div>
+                                ` : ''}
+                                ${place.currency ? `
+                                    <div>
+                                        <div style="font-weight: 600; margin-bottom: 5px;">Currency</div>
+                                        <div style="color: var(--gray);">${place.currency}</div>
+                                    </div>
+                                ` : ''}
+                                ${place.timezone ? `
+                                    <div>
+                                        <div style="font-weight: 600; margin-bottom: 5px;">Timezone</div>
+                                        <div style="color: var(--gray);">${place.timezone}</div>
+                                    </div>
+                                ` : ''}
+                                ${place.area ? `
+                                    <div>
+                                        <div style="font-weight: 600; margin-bottom: 5px;">Area</div>
+                                        <div style="color: var(--gray);">${place.area}</div>
+                                    </div>
+                                ` : ''}
+                                ${place.built ? `
+                                    <div>
+                                        <div style="font-weight: 600; margin-bottom: 5px;">Built</div>
+                                        <div style="color: var(--gray);">${place.built}</div>
+                                    </div>
+                                ` : ''}
+                                ${place.visitors ? `
+                                    <div>
+                                        <div style="font-weight: 600; margin-bottom: 5px;">Annual Visitors</div>
+                                        <div style="color: var(--gray);">${place.visitors}</div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            
+                            <div style="margin-top: 30px; display: flex; gap: 10px;">
+                                <button class="btn btn-primary" style="flex: 1;" 
+                                        onclick="addToItinerary('${placeId}')">
+                                    <i class="fas fa-plus"></i>
+                                    Add to Trip
+                                </button>
+                                <button class="btn ${isSaved ? 'btn-outline' : 'btn-primary'}" 
+                                        onclick="searchManager.toggleSavePlace('${placeId}')">
+                                    <i class="fas fa-${isSaved ? 'bookmark' : 'bookmark'}"></i>
+                                    ${isSaved ? 'Saved' : 'Save Place'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('modalTitle').textContent = `${place.name}, ${place.country}`;
+                document.getElementById('modalBody').innerHTML = detailsHtml;
+                document.getElementById('placeDetailsModal').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            getFlagEmoji(country) {
+                const flags = {
+                    'France': '🇫🇷',
+                    'Japan': '🇯🇵',
+                    'Italy': '🇮🇹',
+                    'United States': '🇺🇸',
+                    'China': '🇨🇳',
+                    'India': '🇮🇳',
+                    'Australia': '🇦🇺',
+                    'Various': '🌍'
+                };
+                return flags[country] || '🏳️';
+            }
+
+            isPlaceSaved(placeId) {
+                const savedPlaces = JSON.parse(localStorage.getItem(this.savedPlacesKey)) || [];
+                return savedPlaces.some(place => place.id === placeId);
+            }
+
+            toggleSavePlace(placeId) {
+                const place = this.getSamplePlaces().find(p => p.id === placeId);
+                if (!place) return;
+
+                const savedPlaces = JSON.parse(localStorage.getItem(this.savedPlacesKey)) || [];
+                const isSaved = savedPlaces.some(p => p.id === placeId);
+
+                if (isSaved) {
+                    const updatedPlaces = savedPlaces.filter(p => p.id !== placeId);
+                    localStorage.setItem(this.savedPlacesKey, JSON.stringify(updatedPlaces));
+                    this.showToast('Removed from saved places', 'success');
+                } else {
+                    savedPlaces.push({
+                        id: place.id,
+                        name: place.name,
+                        country: place.country,
+                        image: place.images[0],
+                        savedAt: new Date().toISOString()
+                    });
+                    localStorage.setItem(this.savedPlacesKey, JSON.stringify(savedPlaces));
+                    this.showToast('Added to saved places', 'success');
+                }
+
+                // Update modal button if open
+                const modal = document.getElementById('placeDetailsModal');
+                if (modal.classList.contains('active')) {
+                    this.viewPlaceDetails(placeId);
+                }
+            }
+
+            addToHistory(query) {
+                const history = JSON.parse(localStorage.getItem(this.searchHistoryKey)) || [];
+                const filteredHistory = history.filter(item => item !== query.toLowerCase());
+                filteredHistory.unshift(query.toLowerCase());
+                const limitedHistory = filteredHistory.slice(0, 10);
+                localStorage.setItem(this.searchHistoryKey, JSON.stringify(limitedHistory));
+            }
+
+            sortResults() {
+                const sortBy = document.getElementById('sortSelect').value;
+                
+                switch(sortBy) {
+                    case 'rating':
+                        this.currentResults.sort((a, b) => b.rating - a.rating);
+                        break;
+                    case 'name':
+                        this.currentResults.sort((a, b) => a.name.localeCompare(b.name));
+                        break;
+                    case 'country':
+                        this.currentResults.sort((a, b) => a.country.localeCompare(b.country));
+                        break;
+                    default:
+                        // Keep relevance sorting (as returned by search)
+                        break;
+                }
+                
+                this.currentPage = 1;
+                this.displayResults(this.currentResults);
+            }
+
+            showLoading(show) {
+                document.getElementById('loadingSpinner').classList.toggle('active', show);
+            }
+
+            showEmptyState() {
+                const grid = document.getElementById('placesGrid');
+                const resultsCount = document.getElementById('resultsCount');
+                
+                grid.innerHTML = `
+                    <div class="no-results" style="grid-column: 1/-1;">
+                        <i class="fas fa-search-location"></i>
+                        <h3>Start Exploring</h3>
+                        <p>Enter a place name to discover amazing destinations</p>
+                        <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                            <button class="btn btn-outline" onclick="searchPopular('paris')">
+                                <i class="fas fa-city"></i>
+                                Search Paris
+                            </button>
+                            <button class="btn btn-outline" onclick="searchPopular('tokyo')">
+                                <i class="fas fa-city"></i>
+                                Search Tokyo
+                            </button>
+                            <button class="btn btn-outline" onclick="searchPopular('eiffel')">
+                                <i class="fas fa-landmark"></i>
+                                Search Eiffel Tower
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                resultsCount.textContent = '0 results found';
+                document.getElementById('pagination').innerHTML = '';
+                document.getElementById('resultsTitle').textContent = 'Search Results';
+            }
+
+            showToast(message, type = 'success') {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.style.background = type === 'success' ? '#10b981' : '#ef4444';
+                toast.classList.add('show');
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Initialize search manager
+        const searchManager = new SearchManager();
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check login
+            if (!localStorage.getItem('isLoggedIn')) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Load user data
+            const userName = localStorage.getItem('userName') || 'Traveler';
+            document.title = `Search - ${userName}`;
+
+            // Search input enter key
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+
+            // Logout button
+            document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.removeItem('isLoggedIn');
+                window.location.href = 'index.html';
+            });
+
+            // Initialize empty state
+            searchManager.showEmptyState();
+
+            // Close modal when clicking outside
+            document.getElementById('placeDetailsModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closePlaceModal();
+                }
+            });
+
+            // Close modal with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closePlaceModal();
+                }
+            });
+        });
+
+        // Global Functions
+        async function performSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) {
+                searchManager.showToast('Please enter a search term', 'error');
+                return;
+            }
+
+            document.getElementById('resultsTitle').textContent = `Results for "${query}"`;
+            const results = await searchManager.searchPlaces(query);
+            searchManager.displayResults(results);
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            searchManager.showEmptyState();
+        }
+
+        function closePlaceModal() {
+            document.getElementById('placeDetailsModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function searchPopular(term) {
+            const queries = {
+                paris: 'Paris',
+                tokyo: 'Tokyo',
+                eiffel: 'Eiffel Tower'
+            };
+            
+            document.getElementById('searchInput').value = queries[term] || 'Paris';
+            performSearch();
+        }
+
+        function addToItinerary(placeId) {
+            const place = searchManager.getSamplePlaces().find(p => p.id === placeId);
+            if (place) {
+                searchManager.showToast(`"${place.name}" added to your trip itinerary!`, 'success');
+                closePlaceModal();
+            }
+        }
+
+        function sortResults() {
+            searchManager.sortResults();
+        }
+    </script>
+</body>
+</html>

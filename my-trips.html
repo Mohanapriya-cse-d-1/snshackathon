@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Trips - GlobeTrotter</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --secondary: #f72585;
+            --accent: #4cc9f0;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --gray-light: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100vh;
+            padding: 20px 0;
+        }
+
+        .logo {
+            padding: 0 20px 30px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            border-bottom: 1px solid var(--gray-light);
+            margin-bottom: 30px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            text-decoration: none;
+            color: var(--dark);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--light);
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        /* Trip Cards Grid */
+        .trips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .trip-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 1px solid var(--gray-light);
+        }
+
+        .trip-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .trip-cover {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .trip-content {
+            padding: 20px;
+        }
+
+        .trip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .trip-date {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .trip-description {
+            color: var(--gray);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .trip-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .trip-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--gray-light);
+            color: var(--dark);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .trip-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-upcoming {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-ongoing {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-completed {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .trips-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 0;
+                overflow: hidden;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .trips-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-row {
+                flex-direction: column;
+            }
+            
+            .trip-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-globe-americas"></i>
+                GlobeTrotter
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="my-trips.html" class="nav-link active">
+                        <i class="fas fa-suitcase"></i>
+                        My Trips
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="create-trip.html" class="nav-link">
+                        <i class="fas fa-plus-circle"></i>
+                        New Trip
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="itinerary-builder.html" class="nav-link">
+                        <i class="fas fa-route"></i>
+                        Itinerary Builder
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="budget.html" class="nav-link">
+                        <i class="fas fa-calculator"></i>
+                        Budget
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="calendar.html" class="nav-link">
+                        <i class="fas fa-calendar-alt"></i>
+                        Calendar
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="search.html" class="nav-link">
+                        <i class="fas fa-search"></i>
+                        Search
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="profile.html" class="nav-link">
+                        <i class="fas fa-user"></i>
+                        Profile
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div>
+                    <h1>My Trips</h1>
+                    <p style="color: var(--gray);">Manage and organize all your travel plans</p>
+                </div>
+                
+                <a href="create-trip.html" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Create New Trip
+                </a>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>Search Trips</label>
+                        <input type="text" class="form-control" placeholder="Search by trip name, destination...">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select class="form-control">
+                            <option value="">All Status</option>
+                            <option value="upcoming">Upcoming</option>
+                            <option value="ongoing">Ongoing</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Sort By</label>
+                        <select class="form-control">
+                            <option value="date">Date (Newest First)</option>
+                            <option value="date_old">Date (Oldest First)</option>
+                            <option value="name">Name (A-Z)</option>
+                            <option value="budget">Budget (High to Low)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <button class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-filter"></i>
+                            Apply Filters
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trips Grid -->
+            <div class="trips-grid">
+                <!-- Trip 1 -->
+                <div class="trip-card">
+                    <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&h=600&fit=crop" 
+                         alt="Paris Trip" class="trip-cover">
+                    <div class="trip-content">
+                        <div class="trip-header">
+                            <h3>Paris Romantic Getaway</h3>
+                            <span class="trip-status status-upcoming">Upcoming</span>
+                        </div>
+                        <p class="trip-date">May 15 - 22, 2024</p>
+                        <p class="trip-description">Experience the City of Love with curated romantic spots and fine dining.</p>
+                        
+                        <div class="trip-stats">
+                            <div class="stat-item">
+                                <span class="stat-value">5</span>
+                                <span class="stat-label">Days</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">3</span>
+                                <span class="stat-label">Cities</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">$2,500</span>
+                                <span class="stat-label">Budget</span>
+                            </div>
+                        </div>
+                        
+                        <div class="trip-actions">
+                            <a href="itinerary-builder.html" class="btn btn-primary">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </a>
+                            <a href="#" class="btn btn-outline">
+                                <i class="fas fa-edit"></i>
+                                Edit
+                            </a>
+                            <a href="#" class="btn btn-outline">
+                                <i class="fas fa-share-alt"></i>
+                                Share
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trip 2 -->
+                <div class="trip-card">
+                    <img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=800&h=600&fit=crop" 
+                         alt="Tokyo Trip" class="trip-cover">
+                    <div class="trip-content">
+                        <div class="trip-header">
+                            <h3>Japan Adventure</h3>
+                            <span class="trip-status status-ongoing">Ongoing</span>
+                        </div>
+                        <p class="trip-date">June 10 - 20, 2024</p>
+                        <p class="trip-description">Explore ancient temples and modern marvels in Japan's cultural heart.</p>
+                        
+                        <div class="trip-stats">
+                            <div class="stat-item">
+                                <span class="stat-value">10</span>
+                                <span class="stat-label">Days</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">2</span>
+                                <span class="stat-label">Cities</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">$3,800</span>
+                                <span class="stat-label">Budget</span>
+                            </div>
+                        </div>
+                        
+                        <div class="trip-actions">
+                            <a href="itinerary-builder.html" class="btn btn-primary">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </a>
+                            <a href="#" class="btn btn-outline">
+                                <i class="fas fa-edit"></i>
+                                Edit
+                            </a>
+                            <a href="#" class="btn btn-success">
+                                <i class="fas fa-play"></i>
+                                Continue
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trip 3 -->
+                <div class="trip-card">
+                    <img src="https://images.unsplash.com/photo-1563492065599-3520f775eeed?w=800&h=600&fit=crop" 
+                         alt="Bangkok Trip" class="trip-cover">
+                    <div class="trip-content">
+                        <div class="trip-header">
+                            <h3>Thai Food Tour</h3>
+                            <span class="trip-status status-completed">Completed</span>
+                        </div>
+                        <p class="trip-date">July 5 - 12, 2024</p>
+                        <p class="trip-description">Culinary adventure through Bangkok and Chiang Mai's best food spots.</p>
+                        
+                        <div class="trip-stats">
+                            <div class="stat-item">
+                                <span class="stat-value">7</span>
+                                <span class="stat-label">Days</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">2</span>
+                                <span class="stat-label">Cities</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">$1,800</span>
+                                <span class="stat-label">Budget</span>
+                            </div>
+                        </div>
+                        
+                        <div class="trip-actions">
+                            <a href="itinerary-builder.html" class="btn btn-primary">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </a>
+                            <a href="#" class="btn btn-outline">
+                                <i class="fas fa-copy"></i>
+                                Duplicate
+                            </a>
+                            <a href="#" class="btn btn-outline">
+                                <i class="fas fa-star"></i>
+                                Review
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trip 4 -->
+                <div class="trip-card">
+                    <img src="https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800&h=600&fit=crop" 
+                         alt="Italy Trip" class="trip-cover">
+                    <div class="trip-content">
+                        <div class="trip-header">
+                            <h3>Italy Art & History</h3>
+                            <span class="trip-status status-upcoming">Upcoming</span>
+                        </div>
+                        <p class="trip-date">Sep 1 - 15, 2024</p>
+                        <p class="trip-description">Explore Rome, Florence, and Venice's rich art and historical sites.</p>
+                        
+                        <div class="trip-stats">
+                            <div class="stat-item">
+                                <span class="stat-value">14</span>
+                                <span class="stat-label">Days</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">4</span>
+                                <span class="stat-label">Cities</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">$4,200</span>
+                                <span class="stat-label">Budget</span>
+                            </div>
+                        </div>
+                        
+                        <div class="trip-actions">
+                            <a href="itinerary-builder.html" class="btn btn-primary">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </a>
+                            <a href="#" class="btn btn-outline">
+                                <i class="fas fa-edit"></i>
+                                Edit
+                            </a>
+                            <a href="budget.html" class="btn btn-warning">
+                                <i class="fas fa-calculator"></i>
+                                Budget
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trip 5 -->
+                <div class="trip-card">
+                    <img src="https://images.unsplash.com/photo-1583422409516-2895a77efded?w=800&h=600&fit=crop" 
+                         alt="Spain Trip" class="trip-cover">
+                    <div class="trip-content">
+                        <div class="trip-header">
+                            <h3>Spain Beach Holiday</h3>
+                            <span class="trip-status status-upcoming">Upcoming</span>
+                        </div>
+                        <p class="trip-date">Aug 10 - 18, 2024</p>
+                        <p class="trip-description">Relax on Mediterranean beaches and explore Spanish culture.</p>
+                        
+                        <div class="trip-stats">
+                            <div class="stat-item">
+                                <span class="stat-value">8</span>
+                                <span class="stat-label">Days</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">3</span>
+                                <span class="stat-label">Cities</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">$2,100</span>
+                                <span class="stat-label">Budget</span>
+                            </div>
+                        </div>
+                        
+                        <div class="trip-actions">
+                            <a href="itinerary-builder.html" class="btn btn-primary">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </a>
+                            <a href="#" class="btn btn-outline">
+                                <i class="fas fa-edit"></i>
+                                Edit
+                            </a>
+                            <a href="calendar.html" class="btn btn-outline">
+                                <i class="fas fa-calendar"></i>
+                                Calendar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trip 6 -->
+                <div class="trip-card">
+                    <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=800&h=600&fit=crop" 
+                         alt="USA Trip" class="trip-cover">
+                    <div class="trip-content">
+                        <div class="trip-header">
+                            <h3>USA Road Trip</h3>
+                            <span class="trip-status status-completed">Completed</span>
+                        </div>
+                        <p class="trip-date">Oct 1 - 21, 2023</p>
+                        <p class="trip-description">Coast-to-coast road trip exploring national parks and major cities.</p>
+                        
+                        <div class="trip-stats">
+                            <div class="stat-item">
+                                <span class="stat-value">20</span>
+                                <span class="stat-label">Days</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">8</span>
+                                <span class="stat-label">Cities</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">$5,500</span>
+                                <span class="stat-label">Budget</span>
+                            </div>
+                        </div>
+                        
+                        <div class="trip-actions">
+                            <a href="itinerary-builder.html" class="btn btn-primary">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </a>
+                            <a href="#" class="btn btn-outline">
+                                <i class="fas fa-copy"></i>
+                                Duplicate
+                            </a>
+                            <a href="#" class="btn btn-danger">
+                                <i class="fas fa-trash"></i>
+                                Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State (Hidden by default) -->
+            <div class="empty-state" style="display: none;">
+                <i class="fas fa-suitcase-rolling"></i>
+                <h3>No Trips Found</h3>
+                <p>You haven't created any trips yet. Start planning your first adventure!</p>
+                <a href="create-trip.html" class="btn btn-primary" style="margin-top: 20px;">
+                    <i class="fas fa-plus"></i>
+                    Create Your First Trip
+                </a>
+            </div>
+
+            <!-- Pagination -->
+            <div style="margin-top: 40px; text-align: center;">
+                <div style="display: inline-flex; gap: 10px; align-items: center;">
+                    <button class="btn btn-outline">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span style="padding: 0 15px; color: var(--gray);">Page 1 of 3</span>
+                    <button class="btn btn-outline">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        if (!localStorage.getItem('isLoggedIn')) {
+            window.location.href = 'login.html';
+        }
+
+        // Filter functionality
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.querySelector('input[type="text"]');
+            const statusSelect = document.querySelector('select');
+            const applyBtn = document.querySelector('.btn-primary[style*="width: 100%"]');
+            
+            applyBtn.addEventListener('click', () => {
+                const searchTerm = searchInput.value.toLowerCase();
+                const statusFilter = statusSelect.value;
+                
+                document.querySelectorAll('.trip-card').forEach(card => {
+                    const title = card.querySelector('h3').textContent.toLowerCase();
+                    const description = card.querySelector('.trip-description').textContent.toLowerCase();
+                    const status = card.querySelector('.trip-status').classList[1].replace('status-', '');
+                    
+                    const matchesSearch = !searchTerm || 
+                        title.includes(searchTerm) || 
+                        description.includes(searchTerm);
+                    
+                    const matchesStatus = !statusFilter || status === statusFilter;
+                    
+                    if (matchesSearch && matchesStatus) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+                
+                // Show empty state if no trips match
+                const visibleTrips = Array.from(document.querySelectorAll('.trip-card'))
+                    .filter(card => card.style.display !== 'none');
+                
+                document.querySelector('.empty-state').style.display = 
+                    visibleTrips.length === 0 ? 'block' : 'none';
+            });
+            
+            // Load user data
+            const userName = localStorage.getItem('userName') || 'Traveler';
+            document.title = `My Trips - ${userName}`;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - GlobeTrotter</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --secondary: #f72585;
+            --accent: #4cc9f0;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --gray-light: #e2e8f0;
+            --success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--dark);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Background Overlay Elements */
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-element {
+            position: absolute;
+            background: radial-gradient(circle, rgba(67, 97, 238, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+
+        .bg-element-1 {
+            width: 300px;
+            height: 300px;
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+            animation-duration: 25s;
+        }
+
+        .bg-element-2 {
+            width: 200px;
+            height: 200px;
+            bottom: 15%;
+            right: 10%;
+            animation-delay: 5s;
+            animation-duration: 30s;
+            background: radial-gradient(circle, rgba(247, 37, 133, 0.1) 0%, transparent 70%);
+        }
+
+        .bg-element-3 {
+            width: 150px;
+            height: 150px;
+            top: 60%;
+            left: 80%;
+            animation-delay: 10s;
+            animation-duration: 35s;
+            background: radial-gradient(circle, rgba(76, 201, 240, 0.1) 0%, transparent 70%);
+        }
+
+        .bg-element-4 {
+            width: 250px;
+            height: 250px;
+            bottom: 20%;
+            left: 15%;
+            animation-delay: 15s;
+            animation-duration: 40s;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(30px, 30px) rotate(90deg);
+            }
+            50% {
+                transform: translate(0, 60px) rotate(180deg);
+            }
+            75% {
+                transform: translate(-30px, 30px) rotate(270deg);
+            }
+            100% {
+                transform: translate(0, 0) rotate(360deg);
+            }
+        }
+
+        /* Floating Travel Icons */
+        .floating-icons {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-icon {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.1);
+            font-size: 2rem;
+            animation: floatIcon 25s infinite linear;
+        }
+
+        .floating-icon:nth-child(1) {
+            top: 15%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-icon:nth-child(2) {
+            top: 30%;
+            right: 12%;
+            animation-delay: 5s;
+        }
+
+        .floating-icon:nth-child(3) {
+            bottom: 25%;
+            left: 20%;
+            animation-delay: 10s;
+        }
+
+        .floating-icon:nth-child(4) {
+            bottom: 35%;
+            right: 25%;
+            animation-delay: 15s;
+        }
+
+        .floating-icon:nth-child(5) {
+            top: 45%;
+            left: 35%;
+            animation-delay: 20s;
+        }
+
+        @keyframes floatIcon {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.1;
+            }
+            50% {
+                transform: translateY(-40px) rotate(180deg);
+                opacity: 0.2;
+            }
+            100% {
+                transform: translateY(0) rotate(360deg);
+                opacity: 0.1;
+            }
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.2);
+            position: fixed;
+            height: 100vh;
+            padding: 20px 0;
+            z-index: 100;
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .logo {
+            padding: 0 20px 30px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            border-bottom: 1px solid var(--gray-light);
+            margin-bottom: 30px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            text-decoration: none;
+            color: var(--dark);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .nav-link:hover {
+            background: var(--light);
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+            background-size: 300% 100%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Trips Grid */
+        .trips-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .trips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .trip-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .trip-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .trip-cover {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .trip-card:hover .trip-cover {
+            transform: scale(1.05);
+        }
+
+        .trip-content {
+            padding: 20px;
+        }
+
+        .trip-date {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .trip-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--gray-light);
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.4);
+        }
+
+        /* Recent Activity */
+        .recent-activity-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Background Images Slideshow (Optional) */
+        .bg-slideshow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            opacity: 0.8;
+        }
+
+        .bg-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            animation: slideshow 30s infinite;
+        }
+
+        .bg-slide:nth-child(1) {
+            background-image: url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+            animation-delay: 0s;
+        }
+
+        .bg-slide:nth-child(2) {
+            background-image: url('https://images.unsplash.com/photo-1506929562872-bb421503ef21?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+            animation-delay: 6s;
+        }
+
+        .bg-slide:nth-child(3) {
+            background-image: url('https://images.unsplash.com/photo-1516483638261-f4dbaf036963?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+            animation-delay: 12s;
+        }
+
+        .bg-slide:nth-child(4) {
+            background-image: url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+            animation-delay: 18s;
+        }
+
+        .bg-slide:nth-child(5) {
+            background-image: url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+            animation-delay: 24s;
+        }
+
+        @keyframes slideshow {
+            0%, 20% {
+                opacity: 0;
+                transform: scale(1.1);
+            }
+            25%, 40% {
+                opacity: 0.8;
+                transform: scale(1);
+            }
+            45%, 100% {
+                opacity: 0;
+                transform: scale(1);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 0;
+                overflow: hidden;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .trips-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Slideshow -->
+    <div class="bg-slideshow">
+        <div class="bg-slide"></div>
+        <div class="bg-slide"></div>
+        <div class="bg-slide"></div>
+        <div class="bg-slide"></div>
+        <div class="bg-slide"></div>
+    </div>
+
+    <!-- Background Overlay Elements -->
+    <div class="background-overlay">
+        <div class="bg-element bg-element-1"></div>
+        <div class="bg-element bg-element-2"></div>
+        <div class="bg-element bg-element-3"></div>
+        <div class="bg-element bg-element-4"></div>
+    </div>
+
+    <!-- Floating Travel Icons -->
+    <div class="floating-icons">
+        <div class="floating-icon"><i class="fas fa-plane"></i></div>
+        <div class="floating-icon"><i class="fas fa-compass"></i></div>
+        <div class="floating-icon"><i class="fas fa-suitcase"></i></div>
+        <div class="floating-icon"><i class="fas fa-map"></i></div>
+        <div class="floating-icon"><i class="fas fa-camera"></i></div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-globe-americas"></i>
+                GlobeTrotter
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="dashboard.html" class="nav-link active">
+                        <i class="fas fa-home"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="my-trips.html" class="nav-link">
+                        <i class="fas fa-suitcase"></i>
+                        My Trips
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="create-trip.html" class="nav-link">
+                        <i class="fas fa-plus-circle"></i>
+                        New Trip
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="itinerary-builder.html" class="nav-link">
+                        <i class="fas fa-route"></i>
+                        Itinerary Builder
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="budget.html" class="nav-link">
+                        <i class="fas fa-calculator"></i>
+                        Budget
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="calendar.html" class="nav-link">
+                        <i class="fas fa-calendar-alt"></i>
+                        Calendar
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="search.html" class="nav-link">
+                        <i class="fas fa-search"></i>
+                        Search
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="profile.html" class="nav-link">
+                        <i class="fas fa-user"></i>
+                        Profile
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div>
+                    <h1>Welcome back, Traveler! ✈️</h1>
+                    <p style="color: var(--gray);">Here's your travel planning dashboard</p>
+                </div>
+                
+                <div class="user-info">
+                    <div class="user-avatar">JT</div>
+                    <div>
+                        <h3 style="margin-bottom: 5px;">John Traveler</h3>
+                        <p style="color: var(--gray); font-size: 0.9rem;">john@example.com</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-suitcase"></i>
+                    </div>
+                    <div class="stat-value" id="totalTrips">0</div>
+                    <div class="stat-label">Total Trips</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-globe-americas"></i>
+                    </div>
+                    <div class="stat-value" id="countriesVisited">0</div>
+                    <div class="stat-label">Countries Visited</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-value" id="tripDays">0</div>
+                    <div class="stat-label">Trip Days</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-value" id="totalBudget">$0</div>
+                    <div class="stat-label">Total Budget</div>
+                </div>
+            </div>
+
+            <!-- Upcoming Trips -->
+            <div class="trips-header">
+                <h2>Upcoming Trips</h2>
+                <a href="create-trip.html" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Plan New Trip
+                </a>
+            </div>
+
+            <div class="trips-grid" id="tripsContainer">
+                <!-- Trips will be dynamically loaded here -->
+            </div>
+
+            <!-- Recent Activity -->
+            <div style="margin-top: 50px;">
+                <h2 style="margin-bottom: 20px;">Recent Activity</h2>
+                <div class="recent-activity-container" id="recentActivity">
+                    <!-- Activity will be dynamically loaded here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Original JavaScript Code (No Changes) -->
+    <script>
+        // Trip Management System
+        class TripManager {
+            constructor() {
+                this.tripsKey = 'globeTrotterTrips';
+                this.statsKey = 'globeTrotterStats';
+                this.initializeData();
+            }
+
+            initializeData() {
+                // Initialize trips array if not exists
+                if (!localStorage.getItem(this.tripsKey)) {
+                    localStorage.setItem(this.tripsKey, JSON.stringify([]));
+                }
+
+                // Initialize stats if not exists
+                if (!localStorage.getItem(this.statsKey)) {
+                    const initialStats = {
+                        totalTrips: 0,
+                        countriesVisited: 0,
+                        tripDays: 0,
+                        totalBudget: 0
+                    };
+                    localStorage.setItem(this.statsKey, JSON.stringify(initialStats));
+                }
+            }
+
+            getTrips() {
+                return JSON.parse(localStorage.getItem(this.tripsKey)) || [];
+            }
+
+            getStats() {
+                return JSON.parse(localStorage.getItem(this.statsKey)) || {
+                    totalTrips: 0,
+                    countriesVisited: 0,
+                    tripDays: 0,
+                    totalBudget: 0
+                };
+            }
+
+            addTrip(tripData) {
+                const trips = this.getTrips();
+                const stats = this.getStats();
+                
+                // Add new trip
+                trips.push({
+                    id: Date.now(),
+                    ...tripData,
+                    createdAt: new Date().toISOString()
+                });
+                
+                // Update stats
+                stats.totalTrips = trips.length;
+                stats.tripDays += parseInt(tripData.days) || 0;
+                stats.totalBudget += parseFloat(tripData.budget.replace('$', '').replace(',', '')) || 0;
+                
+                // Count unique countries
+                const countries = [...new Set(trips.map(trip => trip.country))];
+                stats.countriesVisited = countries.length;
+                
+                // Save to localStorage
+                localStorage.setItem(this.tripsKey, JSON.stringify(trips));
+                localStorage.setItem(this.statsKey, JSON.stringify(stats));
+                
+                return true;
+            }
+
+            deleteTrip(tripId) {
+                const trips = this.getTrips();
+                const stats = this.getStats();
+                
+                const tripToDelete = trips.find(trip => trip.id === tripId);
+                if (!tripToDelete) return false;
+                
+                // Remove trip
+                const updatedTrips = trips.filter(trip => trip.id !== tripId);
+                
+                // Update stats
+                stats.totalTrips = updatedTrips.length;
+                stats.tripDays -= parseInt(tripToDelete.days) || 0;
+                stats.totalBudget -= parseFloat(tripToDelete.budget.replace('$', '').replace(',', '')) || 0;
+                
+                // Count unique countries
+                const countries = [...new Set(updatedTrips.map(trip => trip.country))];
+                stats.countriesVisited = countries.length;
+                
+                // Save to localStorage
+                localStorage.setItem(this.tripsKey, JSON.stringify(updatedTrips));
+                localStorage.setItem(this.statsKey, JSON.stringify(stats));
+                
+                return true;
+            }
+
+            formatCurrency(amount) {
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD',
+                    minimumFractionDigits: 0
+                }).format(amount);
+            }
+        }
+
+        // UI Manager
+        class DashboardUI {
+            constructor() {
+                this.tripManager = new TripManager();
+                this.initializeDashboard();
+            }
+
+            initializeDashboard() {
+                this.checkLogin();
+                this.loadUserData();
+                this.loadStats();
+                this.loadTrips();
+                this.loadRecentActivity();
+                this.setupEventListeners();
+            }
+
+            checkLogin() {
+                if (!localStorage.getItem('isLoggedIn')) {
+                    window.location.href = 'login.html';
+                }
+            }
+
+            loadUserData() {
+                const userName = localStorage.getItem('userName') || 'Traveler';
+                const userEmail = localStorage.getItem('userEmail') || '';
+                
+                const userAvatar = document.querySelector('.user-avatar');
+                const userNameElement = document.querySelector('.user-info h3');
+                const userEmailElement = document.querySelector('.user-info p');
+                const welcomeMessage = document.querySelector('.top-bar h1');
+                
+                if (userName) {
+                    userAvatar.textContent = userName.charAt(0).toUpperCase();
+                    userNameElement.textContent = userName;
+                    welcomeMessage.textContent = `Welcome back, ${userName.split(' ')[0]}! ✈️`;
+                }
+                
+                if (userEmail) {
+                    userEmailElement.textContent = userEmail;
+                }
+            }
+
+            loadStats() {
+                const stats = this.tripManager.getStats();
+                
+                document.getElementById('totalTrips').textContent = stats.totalTrips;
+                document.getElementById('countriesVisited').textContent = stats.countriesVisited;
+                document.getElementById('tripDays').textContent = stats.tripDays;
+                document.getElementById('totalBudget').textContent = this.tripManager.formatCurrency(stats.totalBudget);
+            }
+
+            loadTrips() {
+                const trips = this.tripManager.getTrips();
+                const container = document.getElementById('tripsContainer');
+                
+                if (trips.length === 0) {
+                    container.innerHTML = `
+                        <div style="grid-column: 1 / -1; text-align: center; padding: 50px;">
+                            <i class="fas fa-suitcase" style="font-size: 3rem; color: var(--gray-light); margin-bottom: 20px;"></i>
+                            <h3 style="color: var(--gray); margin-bottom: 10px;">No trips planned yet</h3>
+                            <p style="color: var(--gray);">Start planning your first adventure!</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = trips.map(trip => `
+                    <div class="trip-card" data-id="${trip.id}">
+                        <img src="${trip.image || 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&h=600&fit=crop'}" 
+                             alt="${trip.title}" class="trip-cover">
+                        <div class="trip-content">
+                            <h3>${trip.title}</h3>
+                            <p class="trip-date">${trip.date}</p>
+                            <p>${trip.description}</p>
+                            
+                            <div class="trip-stats">
+                                <div>
+                                    <div class="stat-value">${trip.days || '0'}</div>
+                                    <div class="stat-label">Days</div>
+                                </div>
+                                <div>
+                                    <div class="stat-value">${trip.activities || '0'}</div>
+                                    <div class="stat-label">Activities</div>
+                                </div>
+                                <div>
+                                    <div class="stat-value">${trip.budget || '$0'}</div>
+                                    <div class="stat-label">Budget</div>
+                                </div>
+                            </div>
+                            
+                            <button class="btn" onclick="dashboardUI.deleteTrip(${trip.id})" 
+                                    style="margin-top: 15px; background: var(--gray-light); width: 100%;">
+                                <i class="fas fa-trash"></i> Delete Trip
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            loadRecentActivity() {
+                const trips = this.tripManager.getTrips();
+                const container = document.getElementById('recentActivity');
+                
+                if (trips.length === 0) {
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 30px; color: var(--gray);">
+                            <i class="fas fa-history" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                            <p>No recent activity</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Sort trips by creation date (newest first)
+                const recentTrips = [...trips].sort((a, b) => 
+                    new Date(b.createdAt) - new Date(a.createdAt)
+                ).slice(0, 3);
+                
+                container.innerHTML = recentTrips.map(trip => `
+                    <div style="display: flex; align-items: center; padding: 15px; border-bottom: 1px solid var(--gray-light);">
+                        <div style="width: 40px; height: 40px; background: var(--primary); color: white; border-radius: 50%; 
+                                    display: flex; align-items: center; justify-content: center; margin-right: 15px;">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div>
+                            <p><strong>Planned new trip:</strong> ${trip.title}</p>
+                            <small style="color: var(--gray);">${this.formatDate(trip.createdAt)}</small>
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Remove last border
+                const lastItem = container.lastElementChild;
+                if (lastItem) {
+                    lastItem.style.borderBottom = 'none';
+                }
+            }
+
+            formatDate(dateString) {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diffInHours = Math.floor((now - date) / (1000 * 60 * 60));
+                
+                if (diffInHours < 1) return 'Just now';
+                if (diffInHours < 24) return `${diffInHours} hours ago`;
+                if (diffInHours < 168) return `${Math.floor(diffInHours / 24)} days ago`;
+                
+                return date.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+            }
+
+            deleteTrip(tripId) {
+                if (confirm('Are you sure you want to delete this trip?')) {
+                    const success = this.tripManager.deleteTrip(tripId);
+                    if (success) {
+                        this.loadStats();
+                        this.loadTrips();
+                        this.loadRecentActivity();
+                        alert('Trip deleted successfully!');
+                    }
+                }
+            }
+
+            setupEventListeners() {
+                // Logout button
+                document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    localStorage.removeItem('isLoggedIn');
+                    window.location.href = 'index.html';
+                });
+            }
+        }
+
+        // Initialize dashboard
+        const dashboardUI = new DashboardUI();
+
+        // Example: How to add a trip from create-trip.html page
+        // Add this function to your create-trip.html page:
+        /*
+        function saveNewTrip() {
+            const tripData = {
+                title: document.getElementById('tripTitle').value,
+                date: document.getElementById('tripDate').value,
+                country: document.getElementById('tripCountry').value,
+                days: document.getElementById('tripDays').value,
+                budget: document.getElementById('tripBudget').value,
+                description: document.getElementById('tripDescription').value,
+                image: document.getElementById('tripImage').value || null
+            };
+            
+            const tripManager = new TripManager();
+            const success = tripManager.addTrip(tripData);
+            
+            if (success) {
+                alert('Trip created successfully!');
+                window.location.href = 'dashboard.html';
+            }
+        }
+        */
+    </script>
+</body>
+</html>
